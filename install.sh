@@ -16,6 +16,6 @@ mkdir -p ~/.config
 rm -rf ~/.config/nvim
 
 # Provisiona o link simbólico apontando para o repositório versionado (Single Source of Truth)
-ln -s "$BASEDIR/.config/nvim" ~/.config/nvim
+ln -s "$BASEDIR/nvim" ~/.config/nvim
 
 echo " Configuração vinculada com sucesso (symlink estabelecido)!"

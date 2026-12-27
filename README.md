@@ -1,31 +1,66 @@
-# Cloud & Local Dotfiles (Neovim + LaTeX)
+# Cloud & Local Dotfiles (Neovim)
 
-Este repositório contém a minha infraestrutura como código (IaC) para o ambiente de desenvolvimento Neovim, com foco em compilação de documentos LaTeX de alta performance.
+Repositório pessoal de configurações do **Neovim** (com foco em **LaTeX** e **Verilog/SystemVerilog**), desenhado para ser **Zero-Touch** em containers na nuvem e facilmente replicável em máquinas locais.
 
-A arquitetura foi desenhada para ser **Zero-Touch** na nuvem e facilmente replicável em máquinas locais. O motor principal é o `lazy.nvim`, configurado para baixar dependências (como o `vimtex`) sob demanda.
+O gerenciamento de plugins é feito com [`lazy.nvim`](https://github.com/folke/lazy.nvim), com versões travadas em `nvim/lazy-lock.json`.
 
 ---
 
-##  Deploy na Nuvem (GitHub Codespaces / Docker)
+## Estrutura
 
-Se você está rodando isso via nuvem, **não é necessário clonar este repositório manualmente.**
+```text
+dotfiles/
+├── nvim/
+│   ├── init.lua        # Configuração principal do Neovim
+│   └── lazy-lock.json  # Versões travadas dos plugins
+├── install.sh          # Cria o symlink ~/.config/nvim -> ./nvim
+└── README.md
+```
 
-A injeção destes dotfiles é feita de forma 100% automatizada através do `devcontainer.json` do projeto principal. O container baixa este repositório e executa o provisionamento sozinho via `postCreateCommand`.
+---
+
+## O que está configurado
+
+- **Clipboard**: integrado à área de transferência do sistema (`unnamedplus`).
+- **Bootstrap automático**: o `lazy.nvim` é clonado automaticamente na primeira abertura do Neovim.
+- **Plugins**:
+  - `lervag/vimtex` — suporte a LaTeX.
+  - `nvim-treesitter/nvim-treesitter` — highlight e indentação (`c`, `lua`, `vim`, `vimdoc`, `query`, `verilog`).
+  - `neovim/nvim-lspconfig` — LSP `verible` configurado via API nativa do Neovim 0.11+.
+- **Diagnósticos**: `virtual_text`, `signs` e `underline` desativados para manter a tela limpa.
+- **Terminal rápido (`Alt + q`)**: alterna o foco entre a janela de código e o terminal embutido (abre um split inferior de 12 linhas caso ainda não exista).
+
+---
+
+## Deploy na Nuvem (GitHub Codespaces / Docker)
+
+Se você está rodando em um ambiente de nuvem, **não é necessário clonar este repositório manualmente.**
+
+O provisionamento é feito automaticamente pelo `devcontainer.json` do projeto principal via `postCreateCommand`, que baixa este repositório e executa o `install.sh`.
 
 ---
 
 ## Deploy Local (Linux / macOS)
 
-Se você formatou sua máquina física (ex: Manjaro Linux) e quer configurar o Neovim diretamente no sistema operacional (Bare Metal), execute os 2 passos abaixo:
+### Pré-requisitos
 
-**1. Clone o repositório para a sua máquina:**
-`bash
-git clone https://github.com/josedercy/dotfiles.git ~/dotfiles
-`
+- **Neovim 0.11+** (usa `vim.lsp.config` e `vim.lsp.enable`)
+- **Git** (usado no bootstrap do `lazy.nvim`)
+- **Verible** no `PATH` (opcional, necessário apenas para o LSP de Verilog/SystemVerilog)
 
-**2. Execute o script de instalação (Ele criará a ponte de forma segura):**
-`bash
-bash ~/dotfiles/install.sh
-`
+### Instalação
 
-*Na próxima vez que você digitar `nvim`, o gerenciador `lazy.nvim` fará o bootstrap automático.*
+1. Clone o repositório:
+
+```bash
+git clone https://github.com/josedercysilva/dotfiles.git
+```
+
+2. Entre na pasta clonada e execute o script de instalação (substitui `~/.config/nvim` por um symlink apontando para `./nvim`):
+
+```bash
+cd dotfiles
+./install.sh
+```
+
+Na primeira vez que você abrir o `nvim`, o `lazy.nvim` fará o bootstrap automático. Para restaurar exatamente as versões travadas no lockfile, execute `:Lazy restore` dentro do Neovim.
